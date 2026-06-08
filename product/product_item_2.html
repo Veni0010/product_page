@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Страница продукта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+  :root {
+            --max-width: 1700px;
+            --bg-primary: #f5f0ff;
+            --bg-secondary: #ede4ff;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --text-primary: #3b0764;
+            --text-secondary: #6b21a8;
+            --text-muted: #7e22ce;
+            --accent: #a855f7;
+            --accent-light: #c084fc;
+            --accent-glow: rgba(168, 85, 247, 0.3);
+            --border: #e9d5ff;
+            --shadow: rgba(139, 92, 246, 0.12);
+            --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0e6ff 0%, #e8d5f5 30%, #f3e8ff 60%, #ede0f5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== ДЕКОРАТИВНЫЕ ЭЛЕМЕНТЫ ФОНА (глобальные) ===== */
+        .bg-decoration {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: floatOrb linear infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(147, 112, 219, 0.35), transparent 70%);
+            top: -10%;
+            left: -5%;
+            animation-duration: 20s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(186, 85, 211, 0.3), transparent 70%);
+            top: 40%;
+            right: -8%;
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.25), transparent 70%);
+            bottom: -5%;
+            left: 30%;
+            animation-duration: 22s;
+            animation-delay: -10s;
+        }
+
+        .orb-4 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(153, 102, 204, 0.3), transparent 70%);
+            top: 10%;
+            right: 25%;
+            animation-duration: 18s;
+            animation-delay: -3s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(40px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 50px) scale(0.95); }
+            75% { transform: translate(30px, 20px) scale(1.05); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        .dot-grid {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(147, 112, 219, 0.12) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.6;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(147, 112, 219, 0.25);
+            animation: particleFloat ease-in-out infinite;
+        }
+
+
+
+
+ /* ===== STICKY HEADER ===== */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(245, 240, 255, 0.8);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(233, 213, 255, 0.5);
+            transition: all 0.4s var(--transition-smooth);
+        }
+        .sticky-header.scrolled {
+            background: rgba(245, 240, 255, 0.95);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .header-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 60px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ===== LEFT: ANIMATED MENU BUTTON ===== */
+        .menu-trigger {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 8px 0;
+            transition: all 0.3s;
+        }
+
+        .menu-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .menu-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Animated hamburger lines */
+        .menu-icon line {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+
+        .menu-trigger:hover .menu-icon line:nth-child(1) {
+            transform: translateY(-2px);
+        }
+        .menu-trigger:hover .menu-icon line:nth-child(3) {
+            transform: translateY(2px);
+        }
+
+        /* Active state (X animation) */
+        .menu-trigger.active .menu-icon line:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .menu-trigger.active .menu-icon line:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .menu-trigger.active .menu-icon line:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        .menu-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .menu-trigger:hover .menu-label {
+            color: var(--text-primary);
+            letter-spacing: 3px;
+        }
+
+        .menu-trigger.active .menu-label {
+            color: var(--accent);
+        }
+
+        /* ===== RIGHT: LOGO ===== */
+        .logo {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 50%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== MEGA MENU (RADIAL) ===== */
+        .mega-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(245, 240, 255, 0.98);
+            backdrop-filter: blur(40px);
+            z-index: 100000000;
+            clip-path: circle(0% at 50% 0%);
+            transition: clip-path 0.9s var(--transition-smooth);
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .mega-menu.active {
+            clip-path: circle(150% at 50% 0%);
+            pointer-events: all;
+        }
+
+        .mega-menu-inner {
+            max-width: var(--max-width);
+            width: 100%;
+            margin: 0 auto;
+            padding: 120px 60px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 100px;
+            height: 100%;
+            align-items: center;
+        }
+
+        .mega-menu-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .mega-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 40px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mega-label::before {
+            content: '';
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .product-link {
+            position: relative;
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 18px 0;
+            transition: all 0.4s var(--transition-smooth);
+            cursor: pointer;
+            display: block;
+            border-bottom: 1px solid var(--border);
+            opacity: 0.5;
+        }
+        .product-link:hover,
+        .product-link.active {
+            color: var(--text-primary);
+            opacity: 1;
+            padding-left: 36px;
+        }
+        .product-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 2px;
+            transition: width 0.4s var(--transition-smooth);
+        }
+        .product-link:hover::before,
+        .product-link.active::before {
+            width: 24px;
+        }
+
+        .mega-menu-right {
+            position: relative;
+            height: 75vh;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px var(--shadow), 0 0 0 1px var(--border);
+        }
+
+        .product-image-container {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: all 0.7s var(--transition-smooth);
+            clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+        }
+        .product-image-container.active {
+            opacity: 1;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+        .product-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.15);
+            transition: transform 0.9s var(--transition-smooth);
+        }
+        .product-image-container.active img {
+            transform: scale(1);
+        }
+
+        .glass-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.45) 0%, 
+                rgba(255,255,255,0) 30%,
+                rgba(168,85,247,0.08) 50%,
+                rgba(255,255,255,0) 70%,
+                rgba(255,255,255,0.35) 100%);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+        .glass-shine {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.5) 45%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.5) 55%, transparent 60%);
+            pointer-events: none;
+            animation: shineMove 4s ease-in-out infinite;
+        }
+        @keyframes shineMove {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .menu-close {
+            position: absolute;
+            top: 24px;
+            right: 60px;
+            width: 56px;
+            height: 56px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            font-size: 28px;
+            font-weight: 300;
+            z-index: 10000000000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .menu-close:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            transform: rotate(90deg) scale(1.05);
+        }
+
+        /* ===== MOBILE ===== */
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+            background: none;
+            border: none;
+        }
+        .mobile-toggle span {
+            display: block;
+            width: 26px;
+            height: 2.5px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 80px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 80px);
+            background: rgba(245, 240, 255, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 998;
+            padding: 30px 24px;
+            flex-direction: column;
+            gap: 0;
+            overflow-y: auto;
+        }
+        .mobile-nav.active {
+            display: flex;
+        }
+        .mobile-nav-item {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            width: 100%;
+        }
+        .mobile-dropdown {
+            display: none;
+            flex-direction: column;
+            padding-left: 16px;
+            margin: 8px 0 16px;
+        }
+        .mobile-dropdown.active {
+            display: flex;
+        }
+        .mobile-dropdown a {
+            font-size: 17px;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 12px 0;
+            transition: color 0.3s;
+            font-weight: 600;
+        }
+        .mobile-dropdown a:hover {
+            color: var(--accent);
+        }
+        .mobile-product-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mobile-product-toggle::after {
+            content: '+';
+            font-size: 24px;
+            color: var(--accent);
+            font-weight: 300;
+            transition: transform 0.3s;
+        }
+        .mobile-product-toggle.open::after {
+            content: '−';
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .mega-menu-inner { padding: 100px 50px 50px; gap: 60px; }
+            .product-link { font-size: 32px; }
+        }
+
+        @media (max-width: 992px) {
+            .mega-menu-inner { grid-template-columns: 1fr; padding: 100px 40px 40px; gap: 40px; }
+            .mega-menu-right { display: none; }
+            .product-link { font-size: 26px; }
+            .menu-close { right: 40px; }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner { padding: 0 20px; height: 70px; }
+            .menu-trigger { display: none; }
+            .mobile-toggle { display: flex; }
+            .menu-close { right: 20px; top: 20px; width: 48px; height: 48px; font-size: 24px; }
+        }
+
+        /* Demo content */
+        .demo-content {
+            padding-top: 120px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+
+
+
+
+
+
+
+        .particle-1 { width: 8px; height: 8px; top: 20%; left: 15%; animation-duration: 6s; }
+        .particle-2 { width: 6px; height: 6px; top: 35%; left: 70%; animation-duration: 7s; animation-delay: -2s; }
+        .particle-3 { width: 10px; height: 10px; top: 60%; left: 25%; animation-duration: 8s; animation-delay: -4s; }
+        .particle-4 { width: 5px; height: 5px; top: 75%; left: 80%; animation-duration: 5s; animation-delay: -1s; }
+        .particle-5 { width: 7px; height: 7px; top: 45%; left: 50%; animation-duration: 9s; animation-delay: -3s; }
+        .particle-6 { width: 4px; height: 4px; top: 10%; left: 85%; animation-duration: 6s; animation-delay: -5s; }
+        .particle-7 { width: 9px; height: 9px; top: 85%; left: 40%; animation-duration: 7s; animation-delay: -2s; }
+        .particle-8 { width: 6px; height: 6px; top: 30%; left: 90%; animation-duration: 8s; animation-delay: -6s; }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            25% { transform: translateY(-30px) translateX(15px); opacity: 0.6; }
+            50% { transform: translateY(-15px) translateX(-10px); opacity: 0.4; }
+            75% { transform: translateY(-40px) translateX(20px); opacity: 0.5; }
+        }
+
+        .ring {
+            position: absolute;
+            border: 1px solid rgba(147, 112, 219, 0.12);
+            border-radius: 50%;
+            animation: ringPulse ease-in-out infinite;
+        }
+
+        .ring-1 { width: 300px; height: 300px; top: 5%; right: 10%; animation-duration: 12s; }
+        .ring-2 { width: 200px; height: 200px; bottom: 15%; left: 8%; animation-duration: 10s; animation-delay: -4s; }
+        .ring-3 { width: 150px; height: 150px; top: 50%; left: 60%; animation-duration: 14s; animation-delay: -2s; }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.15); opacity: 0.6; }
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(147, 112, 219, 0.5);
+            border-radius: 50%;
+            box-shadow: 0 0 8px 2px rgba(147, 112, 219, 0.3);
+            animation: twinkle ease-in-out infinite;
+        }
+
+        .star-1 { top: 12%; left: 20%; animation-duration: 3s; }
+        .star-2 { top: 25%; left: 55%; animation-duration: 4s; animation-delay: -1s; }
+        .star-3 { top: 40%; left: 80%; animation-duration: 3.5s; animation-delay: -2s; }
+        .star-4 { top: 65%; left: 15%; animation-duration: 5s; animation-delay: -0.5s; }
+        .star-5 { top: 80%; left: 65%; animation-duration: 3s; animation-delay: -3s; }
+        .star-6 { top: 18%; left: 75%; animation-duration: 4.5s; animation-delay: -1.5s; }
+        .star-7 { top: 50%; left: 35%; animation-duration: 3.2s; animation-delay: -2.5s; }
+        .star-8 { top: 88%; left: 45%; animation-duration: 4s; animation-delay: -0.8s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* ===== HERO / HEADER SECTION ===== */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            clip-path: url(#hero-clip);
+            z-index: 1;
+        }
+
+        /* SVG для clip-path */
+        .hero-clip-svg {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        /* Фоновые слайды с 3D параллаксом */
+        .hero-parallax-container {
+            position: absolute;
+            inset: -50px;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out, transform 8s ease-out;
+            transform: scale(1.1);
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Затемнение поверх слайдов */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(75, 0, 130, 0.35) 0%,
+                rgba(75, 0, 130, 0.55) 50%,
+                rgba(75, 0, 130, 0.75) 100%
+            );
+            z-index: 2;
+        }
+
+        /* Декоративные линии на hero */
+        .hero-deco-line {
+            position: absolute;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .hero-deco-line-1 {
+            top: 20%;
+            left: 10%;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(-30deg);
+            animation: decoLineMove 6s ease-in-out infinite;
+        }
+
+        .hero-deco-line-2 {
+            bottom: 30%;
+            right: 15%;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transform: rotate(25deg);
+            animation: decoLineMove 8s ease-in-out infinite reverse;
+        }
+
+        .hero-deco-line-3 {
+            top: 40%;
+            right: 25%;
+            width: 60px;
+            height: 60px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50%;
+            animation: ringPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes decoLineMove {
+            0%, 100% { opacity: 0.3; transform: rotate(-30deg) translateX(0); }
+            50% { opacity: 0.7; transform: rotate(-30deg) translateX(20px); }
+        }
+
+        /* Контент hero */
+        .hero-content {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            padding: 40px;
+            animation: heroFadeIn 1.2s ease forwards;
+        }
+
+        @keyframes heroFadeIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 4px 30px rgba(75, 0, 130, 0.4);
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            line-height: 1.1;
+        }
+
+        .hero-title span {
+            display: block;
+            background: linear-gradient(135deg, #fff 0%, #e8d5f5 50%, #d1b3e8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(75, 0, 130, 0.3);
+        }
+
+        /* Кнопка скролла */
+        .hero-scroll-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 1.5rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            animation: bounceDown 2s ease-in-out infinite;
+        }
+
+        .hero-scroll-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(5px) scale(1.1);
+            box-shadow: 0 0 30px rgba(147, 112, 219, 0.4);
+        }
+
+        @keyframes bounceDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(12px); }
+        }
+
+        /* ===== СЕКЦИЯ ТОВАРА ===== */
+        .product-section {
+            position: relative;
+            z-index: 1;
+            max-width: 1700px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 80px 60px;
+            overflow: hidden;
+        }
+
+        /* Внутренние декоративные элементы секции */
+        .section-deco {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .section-deco-1 {
+            top: 40px;
+            left: 40px;
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(147, 112, 219, 0.15);
+            border-radius: 20px;
+            transform: rotate(15deg);
+            animation: decoRotate 15s linear infinite;
+        }
+
+        .section-deco-2 {
+            bottom: 60px;
+            right: 50px;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(186, 85, 211, 0.12);
+            border-radius: 50%;
+            animation: decoPulse 4s ease-in-out infinite;
+        }
+
+        .section-deco-3 {
+            top: 50%;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            background: rgba(147, 112, 219, 0.08);
+            border-radius: 12px;
+            transform: rotate(45deg);
+            animation: decoFloat 6s ease-in-out infinite;
+        }
+
+        .section-deco-4 {
+            top: 15%;
+            left: 48%;
+            width: 6px;
+            height: 6px;
+            background: rgba(147, 112, 219, 0.4);
+            border-radius: 50%;
+            box-shadow: 
+                30px 20px 0 rgba(186, 85, 211, 0.3),
+                -20px 40px 0 rgba(138, 43, 226, 0.25),
+                50px -15px 0 rgba(147, 112, 219, 0.2);
+            animation: decoDots 8s ease-in-out infinite;
+        }
+
+        @keyframes decoRotate {
+            from { transform: rotate(15deg); }
+            to { transform: rotate(375deg); }
+        }
+
+        @keyframes decoPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        @keyframes decoFloat {
+            0%, 100% { transform: rotate(45deg) translateY(0); }
+            50% { transform: rotate(45deg) translateY(-15px); }
+        }
+
+        @keyframes decoDots {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(10px, -8px); }
+            66% { transform: translate(-5px, 12px); }
+        }
+
+        /* ===== ЛЕВАЯ ЧАСТЬ — ИЗОБРАЖЕНИЕ ===== */
+        .product-image-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3/3;
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .product-image-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 28px;
+            padding: 4px;
+            background: linear-gradient(
+                135deg,
+                rgba(147, 112, 219, 0.45) 0%,
+                rgba(186, 85, 211, 0.3) 25%,
+                rgba(138, 43, 226, 0.4) 50%,
+                rgba(147, 112, 219, 0.3) 75%,
+                rgba(186, 85, 211, 0.45) 100%
+            );
+            -webkit-mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .product-image-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(147, 112, 219, 0.18);
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .product-image-wrapper:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(75, 0, 130, 0.75) 0%,
+                rgba(75, 0, 130, 0.4) 30%,
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 40px;
+            border-radius: 24px;
+            z-index: 1;
+        }
+
+        .product-image-wrapper:hover .image-overlay {
+            opacity: 1;
+        }
+
+        .image-product-name {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-image-wrapper:hover .image-product-name {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ===== ПРАВАЯ ЧАСТЬ — ИНФОРМАЦИЯ ===== */
+        .product-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .product-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #4a148c;
+            margin-bottom: 16px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #4a148c 0%, #7b1fa2 50%, #9c27b0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .product-description {
+            font-size: 1.1rem;
+            color: #6a4c93;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease 0.15s forwards;
+            opacity: 0;
+        }
+
+        .specs-list {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(147, 112, 219, 0.1);
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .spec-item:nth-child(1) { animation-delay: 0.25s; }
+        .spec-item:nth-child(2) { animation-delay: 0.35s; }
+        .spec-item:nth-child(3) { animation-delay: 0.45s; }
+        .spec-item:nth-child(4) { animation-delay: 0.55s; }
+        .spec-item:nth-child(5) { animation-delay: 0.65s; }
+
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+
+        .spec-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(147, 112, 219, 0.15), rgba(186, 85, 211, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7b1fa2;
+        }
+
+        .spec-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .spec-label {
+            font-weight: 500;
+            color: #5e35b1;
+            min-width: 140px;
+        }
+
+        .spec-value {
+            color: #7b1fa2;
+            font-weight: 400;
+        }
+
+        /* ===== КНОПКИ ===== */
+        .buttons-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.75s forwards;
+            opacity: 0;
+        }
+
+        .btn {
+            padding: 16px 36px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            outline: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b1fa2 0%, #9c27b0 100%);
+            color: #fff;
+            box-shadow: 
+                0 4px 20px rgba(123, 31, 162, 0.3),
+                0 2px 8px rgba(123, 31, 162, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 30px rgba(123, 31, 162, 0.4),
+                0 4px 12px rgba(123, 31, 162, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(147, 112, 219, 0.1);
+            color: #7b1fa2;
+            border: 2px solid rgba(147, 112, 219, 0.25);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(147, 112, 219, 0.2);
+            border-color: rgba(147, 112, 219, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 16px rgba(147, 112, 219, 0.15);
+        }
+
+        /* ===== МОДАЛЬНОЕ ОКНО ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 10, 50, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-3d-wrapper {
+            perspective: 1200px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #faf5ff 0%, #f3e8ff 100%);
+            border-radius: 28px;
+            padding: 48px;
+            border: 1px solid rgba(147, 112, 219, 0.2);
+            box-shadow: 
+                0 25px 80px rgba(75, 0, 130, 0.25),
+                0 10px 30px rgba(75, 0, 130, 0.15);
+            transform-style: preserve-3d;
+            transform: rotateX(15deg) rotateY(-5deg) scale(0.85) translateZ(-100px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow-y: auto;
+            max-height: 85vh;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: rotateX(0deg) rotateY(0deg) scale(1) translateZ(0);
+            opacity: 1;
+        }
+
+        .modal-layer {
+            transform-style: preserve-3d;
+        }
+
+        .modal-layer-1 { transform: translateZ(40px); }
+        .modal-layer-2 { transform: translateZ(20px); }
+        .modal-layer-3 { transform: translateZ(0px); }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border-bottom: 2px solid rgba(147, 112, 219, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a148c;
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-close {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 2px solid rgba(147, 112, 219, 0.2);
+            background: rgba(147, 112, 219, 0.08);
+            color: #7b1fa2;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(147, 112, 219, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            color: #5e35b1;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .modal-body p {
+            margin-bottom: 20px;
+        }
+
+        .modal-specs {
+            background: rgba(147, 112, 219, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 24px 0;
+            border: 1px solid rgba(147, 112, 219, 0.1);
+        }
+
+        .modal-specs h3 {
+            color: #4a148c;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+
+        .modal-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .modal-spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .modal-spec-item span:first-child {
+            color: #7b1fa2;
+            font-weight: 500;
+        }
+
+        .modal-spec-item span:last-child {
+            color: #4a148c;
+            font-weight: 600;
+        }
+
+        /* ===== АНИМАЦИИ ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 1024px) {
+            .product-section {
+                grid-template-columns: 1fr;
+                padding: 60px 40px;
+                gap: 40px;
+            }
+
+            .product-title {
+                font-size: 2.2rem;
+            }
+
+            .modal-content {
+                padding: 32px;
+            }
+
+            .modal-specs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .product-section {
+                padding: 40px 24px;
+            }
+
+            .product-title {
+                font-size: 1.8rem;
+            }
+
+            .buttons-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            .modal-title {
+                font-size: 1.5rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 0.9rem;
+            }
+            .spec-label{
+                font-size: 0.8rem;
+            }
+            .spec-value{
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+ <!-- Sticky Header -->
+    <header class="sticky-header" id="header">
+        <div class="header-inner">
+            <!-- Left: Animated Menu Button -->
+            <button class="menu-trigger" id="menuTrigger" aria-label="Открыть меню">
+                <div class="menu-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </div>
+                <span class="menu-label">MENU</span>
+            </button>
+
+            <!-- Right: Logo -->
+            <div class="logo">Function-One</div>
+
+            <!-- Mobile Toggle -->
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#" class="mobile-nav-item">Главная</a>
+        <button class="mobile-nav-item mobile-product-toggle" id="mobileProductToggle">Продукты</button>
+        <div class="mobile-dropdown" id="mobileDropdown">
+            <a href="../index.html">На главную</a>
+            <a href="../product.html">Eviolution Series</a>
+            <a href="#">Compact Series</a>
+            <a href="#">Horn Loaded Bass</a>
+            <a href="#">Bass Reflex</a>
+            <a href="#">Merchandise</a>
+        </div>
+        <a href="#" class="mobile-nav-item">О нас</a>
+        <a href="#" class="mobile-nav-item">Контакты</a>
+    </div>
+
+    <!-- Radial Mega Menu -->
+    <div class="mega-menu" id="megaMenu">
+        <button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button>
+        <div class="mega-menu-inner">
+            <div class="mega-menu-left">
+                <div class="mega-label">Каталог</div>
+                <a href="../index.html" class="product-link" data-index="1">На главную</a>
+                <a href="../product.html" class="product-link active" data-index="0">Eviolution Series</a>
+                <a href="#" class="product-link" data-index="1">Compact Series</a>
+                <a href="#" class="product-link" data-index="2">Horn Loaded Bass</a>
+                <a href="#" class="product-link" data-index="3">Bass Reflex</a>
+                <a href="#" class="product-link" data-index="4">Merchandise</a>
+            </div>
+            <div class="mega-menu-right">
+                <div class="product-image-container active" data-index="0">
+                    <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80" alt="Eviolution Series">
+                    <div class="glass-overlay"></div>
+                    <div class="glass-shine"></div>
+                </div>
+                <div class="product-image-container" data-index="1">
+                    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&q=80" alt="Compact Series">
+                    <div class="glass-overlay"></div>
+                    <div class="glass-shine"></div>
+                </div>
+                <div class="product-image-container" data-index="2">
+                    <img src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=800&q=80" alt="Horn Loaded Bass">
+                    <div class="glass-overlay"></div>
+                    <div class="glass-shine"></div>
+                </div>
+                <div class="product-image-container" data-index="3">
+                    <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=800&q=80" alt="Bass Reflex">
+                    <div class="glass-overlay"></div>
+                    <div class="glass-shine"></div>
+                </div>
+                <div class="product-image-container" data-index="4">
+                    <img src="https://images.unsplash.com/photo-1544967082-d9d25d867d66?w=800&q=80" alt="Merchandise">
+                    <div class="glass-overlay"></div>
+                    <div class="glass-shine"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SVG clip-path для hero -->
+    <svg class="hero-clip-svg" viewBox="0 0 1 1" preserveAspectRatio="none">
+        <defs>
+            <clipPath id="hero-clip" clipPathUnits="objectBoundingBox">
+                <path d="M0,0 L1,0 L1,0.6 C0.85,0.72 0.7,0.62 0.5,0.72 C0.3,0.82 0.15,0.68 0,0.78 Z"/>
+            </clipPath>
+        </defs>
+    </svg>
+
+    <!-- ===== ДЕКОРАТИВНЫЙ ФОН ===== -->
+    <div class="bg-decoration">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="dot-grid"></div>
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="particle particle-4"></div>
+        <div class="particle particle-5"></div>
+        <div class="particle particle-6"></div>
+        <div class="particle particle-7"></div>
+        <div class="particle particle-8"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="star star-1"></div>
+        <div class="star star-2"></div>
+        <div class="star star-3"></div>
+        <div class="star star-4"></div>
+        <div class="star star-5"></div>
+        <div class="star star-6"></div>
+        <div class="star star-7"></div>
+        <div class="star star-8"></div>
+    </div>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section" id="hero">
+        <!-- 3D Parallax фоновые слайды -->
+        <div class="hero-parallax-container" id="heroParallax">
+            <div class="hero-slide active" style="background-image: url('../image/23bc0deb-a523-4705-aa29-df19ac9779e3_MAIN+STAGE+F1ELB+Graded+Day+2_94.avif')"></div>
+            <div class="hero-slide" style="background-image: url('../image/afbcb877-c511-47c0-b534-6845541f8af8_AVA+Fest@2x.avif')"></div>
+            <div class="hero-slide" style="background-image: url('../image/7154734055.jpg')"></div>
+        </div>
+
+        <!-- Затемнение -->
+        <div class="hero-overlay"></div>
+
+        <!-- Декоративные линии -->
+        <div class="hero-deco-line hero-deco-line-1"></div>
+        <div class="hero-deco-line hero-deco-line-2"></div>
+        <div class="hero-deco-line hero-deco-line-3"></div>
+
+        <!-- Контент -->
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span>Страница</span>
+                <span>продукта</span>
+            </h1>
+            <p class="hero-subtitle">Premium Audio Collection</p>
+            <a href="#product" class="hero-scroll-btn">↓</a>
+        </div>
+    </section>
+
+    <!-- SVG-иконка для характеристик -->
+    <svg style="display:none">
+        <symbol id="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+        </symbol>
+    </svg>
+
+    <!-- ===== СЕКЦИЯ ТОВАРА ===== -->
+    <section class="product-section" id="product">
+        <div class="section-deco section-deco-1"></div>
+        <div class="section-deco section-deco-2"></div>
+        <div class="section-deco section-deco-3"></div>
+        <div class="section-deco section-deco-4"></div>
+
+        <!-- Левая часть — Изображение -->
+        <div class="product-image-wrapper">
+            <img 
+                src="../image/product/65aea53a38f662e9dd2126b6_Evo2VltAngHi1200x1200.avif" 
+                alt="Наушники Premium Audio" 
+                class="product-image"
+            >
+            <div class="image-overlay">
+                <span class="image-product-name">Evo 2</span>
+            </div>
+        </div>
+
+        <!-- Правая часть — Информация -->
+        <div class="product-info">
+            <h1 class="product-title">Evo 2</h1>
+
+            <!-- <p class="product-description">
+               Evo 2 — это трёхполосная акустическая система с полностью рупорной конструкцией, высокой эффективностью и средним углом раскрытия, в которой используются новейшие динамики и тщательно оптимизированная настройка от Funktion-One.
+            </p> -->
+
+            <ul class="specs-list">
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Динамики</span>
+                    <span class="spec-value">12", 8" (Tri-amp), 1" (Tri-amp), 8" + 1" (Bi-amp)</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Рабочий диапазон</span>
+                    <span class="spec-value">60/85 Гц - 280 Гц, 280 Гц - 5 кГц, 5 кГц - 18 кГц, 280 Гц - 18 кГц</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Чувствительность на 1 м</span>
+                    <span class="spec-value">100 дб при 2.8 В, 111 дб  при 4 В, 112 дб при 4 В, 111 дб  при 4 В</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Мощность (AES)</span>
+                    <span class="spec-value">600 Вт, 200 Вт, 75 Вт, 200 Вт</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Номинальный импеданс</span>
+                    <span class="spec-value">8 Ом, 16 Ом, 16 Ом, 16 Ом</span>
+                </li>
+
+
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Полезный диапазон (-3 дб)</span>
+                    <span class="spec-value">85 Гц - 18 кГц</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Вес</span>
+                    <span class="spec-value">36 кг</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Номинальная дисперсия</span>
+                    <span class="spec-value">50° Горизонт. x 25° Вертикал.</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">РазъемыНоминальный импеданс</span>
+                    <span class="spec-value">2 х Neutrik NL8 (triamp) или  2 x Neutrik NL4 (biamp)</span>
+                </li>
+            </ul>
+
+            <div class="buttons-row">
+                <!-- <button class="btn btn-primary" id="btnDetails">
+                    <span>Подробнее</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button> -->
+                <a href="https://funktion-one.com/product/evo2sh/" target="_blank" class="btn btn-secondary">
+                    <span>Ссылка на сайт производителя</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== МОДАЛЬНОЕ ОКНО ===== -->
+    <!-- <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-3d-wrapper" id="modal3dWrapper">
+            <div class="modal-content" id="modalContent">
+                <div class="modal-layer modal-layer-1">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Evo 2SH</h2>
+                        <button class="modal-close" id="modalClose">&times;</button>
+                    </div>
+                </div>
+
+                <div class="modal-layer modal-layer-2">
+                    <div class="modal-body">
+                        <p>
+                            Evo 2 — это трёхполосная акустическая система с полностью рупорной конструкцией, высокой эффективностью и средним углом раскрытия, в которой используются новейшие динамики и тщательно оптимизированная настройка от Funktion-One.
+
+Модель Evo 2 является развитием легендарной Resolution 2, которая присутствует на рынке уже 25 лет. Благодаря своим выдающимся характеристикам и универсальному формату она отлично подходит для широкого спектра задач — как для концертных мероприятий, так и для стационарных инсталляций. Система может использоваться, например, в качестве клубной системы с четырьмя точками озвучивания или подвесного массива из двух кабинетов для площадок среднего размера.
+
+Компактные размеры и инновационная система подвеса Butterfly Plate обеспечивают быстрый и удобный монтаж. Evo 2 прекрасно подходит для установки в стек на земле на небольших мероприятиях, для подвеса по одному или по два кабинета с целью расширения зоны покрытия и озвучивания больших аудиторий, а также в качестве дополнительных систем (fill) для поддержки систем Vero, Evo и Vero VX.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="modal-layer modal-layer-3">
+                    <div class="modal-specs">
+                        <h3>📋 Полные характеристики</h3>
+ <ul class="specs-list">
+                               <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Динамики</span>
+                    <span class="spec-value">12", 8" (Tri-amp), 1" (Tri-amp), 8" + 1" (Bi-amp)</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Рабочий диапазон</span>
+                    <span class="spec-value">60/85 Гц - 280 Гц, 280 Гц - 5 кГц, 5 кГц - 18 кГц, 280 Гц - 18 кГц</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Чувствительность на 1 м</span>
+                    <span class="spec-value">100 дб при 2.8 В, 111 дб  при 4 В, 112 дб при 4 В, 111 дб  при 4 В</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Мощность (AES)</span>
+                    <span class="spec-value">600 Вт, 200 Вт, 75 Вт, 200 Вт</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Номинальный импеданс</span>
+                    <span class="spec-value">8 Ом, 16 Ом, 16 Ом, 16 Ом</span>
+                </li>
+
+
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Полезный диапазон (-3 дб)</span>
+                    <span class="spec-value">85 Гц - 18 кГц</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Вес</span>
+                    <span class="spec-value">36 кг</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">Номинальная дисперсия</span>
+                    <span class="spec-value">50° Горизонт. x 25° Вертикал.</span>
+                </li>
+                <li class="spec-item">
+                    <div class="spec-icon">
+                        <svg><use href="#spec-icon"/></svg>
+                    </div>
+                    <span class="spec-label">РазъемыНоминальный импеданс</span>
+                    <span class="spec-value">2 х Neutrik NL8 (triamp) или  2 x Neutrik NL4 (biamp)</span>
+                </li>
+            </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> -->
+
+    <script>
+         /* ===== MEGA MENU ===== */
+        class MegaMenu {
+            constructor() {
+                this.trigger = document.getElementById('menuTrigger');
+                this.menu = document.getElementById('megaMenu');
+                this.closeBtn = document.getElementById('menuClose');
+                this.links = document.querySelectorAll('.product-link');
+                this.images = document.querySelectorAll('.product-image-container');
+                this.init();
+            }
+
+            init() {
+                this.trigger.addEventListener('click', () => this.toggle());
+                this.closeBtn.addEventListener('click', () => this.close());
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.close();
+                });
+
+                this.links.forEach(link => {
+                    link.addEventListener('mouseenter', () => {
+                        const idx = parseInt(link.dataset.index);
+                        this.switchImage(idx);
+                        this.links.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                    });
+                });
+
+                this.menu.addEventListener('click', (e) => {
+                    if (e.target === this.menu) this.close();
+                });
+            }
+
+            toggle() {
+                const isOpen = this.menu.classList.contains('active');
+                isOpen ? this.close() : this.open();
+            }
+
+            open() {
+                this.menu.classList.add('active');
+                this.trigger.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            close() {
+                this.menu.classList.remove('active');
+                this.trigger.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            switchImage(index) {
+                this.images.forEach((img, i) => {
+                    img.classList.toggle('active', i === index);
+                });
+            }
+        }
+
+        /* ===== MOBILE MENU ===== */
+        class MobileMenu {
+            constructor() {
+                this.toggle = document.getElementById('mobileToggle');
+                this.nav = document.getElementById('mobileNav');
+                this.productToggle = document.getElementById('mobileProductToggle');
+                this.dropdown = document.getElementById('mobileDropdown');
+                this.init();
+            }
+
+            init() {
+                this.toggle.addEventListener('click', () => {
+                    this.nav.classList.toggle('active');
+                    const spans = this.toggle.querySelectorAll('span');
+                    if (this.nav.classList.contains('active')) {
+                        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+                        spans[1].style.opacity = '0';
+                        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+                    } else {
+                        spans[0].style.transform = '';
+                        spans[1].style.opacity = '';
+                        spans[2].style.transform = '';
+                    }
+                });
+
+                this.productToggle.addEventListener('click', () => {
+                    this.dropdown.classList.toggle('active');
+                    this.productToggle.classList.toggle('open');
+                });
+            }
+        }
+
+        /* ===== HEADER SCROLL ===== */
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            header.classList.toggle('scrolled', window.scrollY > 30);
+        });
+
+        /* ===== INIT ===== */
+        document.addEventListener('DOMContentLoaded', () => {
+            new MegaMenu();
+            new MobileMenu();
+        });
+        // ===== HERO: Смена фоновых изображений =====
+        const slides = document.querySelectorAll('.hero-slide');
+        let currentSlide = 0;
+
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+
+        // ===== HERO: 3D Parallax на фоне =====
+        const heroSection = document.querySelector('.hero-section');
+        const heroParallax = document.getElementById('heroParallax');
+
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+            // Сдвигаем контейнер с фонами
+            heroParallax.style.transform = `
+                translate3d(${x * -30}px, ${y * -20}px, 0)
+                rotateX(${y * 5}deg)
+                rotateY(${x * -5}deg)
+            `;
+
+            // Параллакс отдельных слоёв (с разной скоростью)
+            slides.forEach((slide, index) => {
+                const depth = (index + 1) * 8;
+                slide.style.transform = slide.classList.contains('active') 
+                    ? `scale(1) translate3d(${x * depth}px, ${y * depth}px, 0)`
+                    : `scale(1.1) translate3d(${x * depth}px, ${y * depth}px, 0)`;
+            });
+        });
+
+        heroSection.addEventListener('mouseleave', () => {
+            heroParallax.style.transform = 'translate3d(0, 0, 0) rotateX(0) rotateY(0)';
+            slides.forEach(slide => {
+                slide.style.transform = slide.classList.contains('active') ? 'scale(1)' : 'scale(1.1)';
+            });
+        });
+
+        // ===== УПРАВЛЕНИЕ МОДАЛЬНЫМ ОКНОМ =====
+        const btnDetails = document.getElementById('btnDetails');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const modalContent = document.getElementById('modalContent');
+        const modal3dWrapper = document.getElementById('modal3dWrapper');
+
+        btnDetails.addEventListener('click', () => {
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        modalClose.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay || e.target === modal3dWrapper) {
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // ===== МОДАЛЬНОЕ ОКНО: 3D Параллакс =====
+        modalOverlay.addEventListener('mousemove', (e) => {
+            if (!modalOverlay.classList.contains('active')) return;
+
+            const rect = modal3dWrapper.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const mouseX = e.clientX - centerX;
+            const mouseY = e.clientY - centerY;
+
+            const rotateY = (mouseX / rect.width) * 8;
+            const rotateX = -(mouseY / rect.height) * 6;
+
+            modalContent.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1) translateZ(0)`;
+        });
+
+        modalOverlay.addEventListener('mouseleave', () => {
+            if (modalOverlay.classList.contains('active')) {
+                modalContent.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1) translateZ(0)';
+            }
+        });
+    </script>
+
+</body>
+</html>
